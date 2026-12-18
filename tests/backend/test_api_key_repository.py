@@ -21,6 +21,17 @@ class TestApiKeyRepository:
         assert row["name"] == "My laptop"
         assert row["last_used_at"] is None
 
+    async def test_create_returns_false_on_duplicate_id(self, repo):
+        await repo.create("key1", "Laptop", "hash-aaa")
+        assert await repo.create("key1", "Other", "hash-bbb") is False
+        assert await repo.get_by_hash("hash-bbb") is None
+
+    async def test_create_returns_false_on_duplicate_hash(self, repo):
+        await repo.create("key1", "Laptop", "hash-aaa")
+        assert await repo.create("key2", "Other", "hash-aaa") is False
+        # The connection is still usable after the failed write.
+        assert await repo.create("key3", "Third", "hash-ccc") is True
+
     async def test_get_by_hash_returns_none_when_unknown(self, repo):
         assert await repo.get_by_hash("nope") is None
 

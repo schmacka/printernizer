@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **API keys**: a valid key still authenticates when recording its last use fails; creating a key now fails loudly instead of returning a key that was never stored
+
 ## [2.43.0] - 2026-09-08
 
 ### Added
