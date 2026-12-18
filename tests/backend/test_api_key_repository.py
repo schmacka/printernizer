@@ -41,6 +41,8 @@ class TestApiKeyRepository:
 
         keys = await repo.list_keys()
         assert {k["id"] for k in keys} == {"key1", "key2"}
+        # Hashes are stripped in the service, not here.
+        assert all("key_hash" in k for k in keys)
 
     async def test_touch_sets_last_used_at(self, repo):
         await repo.create("key1", "Laptop", "hash-aaa")

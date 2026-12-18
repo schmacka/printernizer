@@ -9,9 +9,9 @@ from src.database.repositories import (
     IdeaRepository,
     PrinterRepository,
     JobRepository,
-    FileRepository
+    FileRepository,
+    ApiKeyRepository
 )
-from src.database.repositories import ApiKeyRepository
 from src.services.api_key_service import ApiKeyService
 from src.services.config_service import ConfigService
 from src.services.printer_service import PrinterService

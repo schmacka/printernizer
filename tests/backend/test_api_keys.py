@@ -39,6 +39,11 @@ class TestListApiKeys:
         assert keys[0]["id"] == "key1"
         assert "key_hash" not in keys[0]
 
+    def test_drops_fields_outside_the_response_model(self, client, service):
+        service.list_keys.return_value = [{**RECORD, "key_hash": "secret-hash"}]
+        keys = client.get("/api/v1/settings/api-keys").json()["data"]["keys"]
+        assert keys == [RECORD]
+
 
 class TestCreateApiKey:
     def test_returns_the_plaintext_key_once(self, client, service):
@@ -54,6 +59,15 @@ class TestCreateApiKey:
         response = client.post("/api/v1/settings/api-keys", json={"name": ""})
         assert response.status_code == 422
         service.create_key.assert_not_awaited()
+
+    def test_rejects_whitespace_only_name(self, client, service):
+        response = client.post("/api/v1/settings/api-keys", json={"name": "   "})
+        assert response.status_code == 422
+        service.create_key.assert_not_awaited()
+
+    def test_strips_whitespace_around_the_name(self, client, service):
+        client.post("/api/v1/settings/api-keys", json={"name": "  My laptop "})
+        service.create_key.assert_awaited_once_with("My laptop")
 
     def test_rejects_missing_name(self, client, service):
         assert client.post("/api/v1/settings/api-keys", json={}).status_code == 422

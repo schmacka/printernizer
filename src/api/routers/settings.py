@@ -2,7 +2,7 @@
 
 from typing import Dict, Any, List, Optional
 from fastapi import APIRouter, Depends, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 import structlog
 
 from src.services.api_key_service import ApiKeyService
@@ -372,8 +372,16 @@ class ApiKeyResponse(BaseModel):
     last_used_at: Optional[str] = None
 
 
+class CreatedApiKeyResponse(ApiKeyResponse):
+    """A freshly created API key — the only response that carries the plaintext."""
+    key: str
+
+
 class CreateApiKeyRequest(BaseModel):
     """Request body for creating an API key."""
+    # Strip first, so a blank name fails min_length like an empty one.
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     name: str = Field(..., min_length=1, max_length=100)
 
 
@@ -387,7 +395,9 @@ async def list_api_keys(
     Key values themselves are never returned — only the metadata. A key's
     plaintext is shown exactly once, when it is created.
     """
-    keys = await api_key_service.list_keys()
+    # Through the model, so a column added later cannot leak by accident.
+    keys = [ApiKeyResponse.model_validate(k).model_dump()
+            for k in await api_key_service.list_keys()]
     return success_response(data={"keys": keys})
 
 
@@ -403,10 +413,9 @@ async def create_api_key(
     be recovered afterwards.
     """
     plaintext, record = await api_key_service.create_key(request.name)
-    logger.info("API key created", key_id=record.get("id"), name=request.name)
 
     return success_response(
-        data={**record, "key": plaintext},
+        data=CreatedApiKeyResponse(**record, key=plaintext).model_dump(),
         status_code=status.HTTP_201_CREATED,
         message="Store this key now — it will not be shown again",
     )
@@ -423,5 +432,4 @@ async def delete_api_key(
         # NotFoundError(resource_type, resource_id) -> 404 with the standard envelope.
         raise NotFoundError("api_key", key_id)
 
-    logger.info("API key deleted", key_id=key_id)
     return success_response(data={"id": key_id}, message="API key revoked")

@@ -1,10 +1,14 @@
 """Tests for the Printernizer Connect API (/api/v1/connect)."""
+import io
+import json
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from fastapi.testclient import TestClient
 
-from src.utils.dependencies import get_api_key_service, get_printer_service
+from src.utils.dependencies import (
+    get_api_key_service, get_file_service, get_printer_service
+)
 
 VALID_KEY = {"id": "key1", "name": "Laptop",
              "created_at": "2026-09-06T00:00:00+00:00", "last_used_at": None}
@@ -81,11 +85,6 @@ class TestConnectInfo:
         data = client.get("/api/v1/connect/info", headers=AUTH).json()["data"]
         assert data["printers"] == []
 
-
-import io
-import json
-
-from src.utils.dependencies import get_file_service
 
 # The real shape FileUploadService.upload_files puts in `uploaded_files`
 # (src/services/file_upload_service.py). Keep this in sync with that method —
