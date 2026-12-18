@@ -97,6 +97,7 @@ nav:
       - Repository Pattern: architecture/repository-pattern.md
   - API Reference:
       - Overview: api-reference/index.md
+      - Connect API: api-reference/connect.md
   - Features:
       - Overview: features/index.md
       - Auto Download System: features/AUTO_DOWNLOAD_SYSTEM.md

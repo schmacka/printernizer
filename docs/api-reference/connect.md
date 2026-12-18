@@ -243,6 +243,14 @@ Responses:
 | `422` | Unsupported file extension, malformed `metadata` JSON, or an unknown metadata field. |
 | `400` | The upload itself failed; `details.failed_files` says why. |
 
+An export must also pass the server's general upload allowlist
+(`ALLOWED_UPLOAD_EXTENSIONS`, or the allowed file extensions field in the
+settings). The
+default includes `.gcode`, `.bgcode` and `.3mf`, but a server that sets its own
+list keeps that list: if it lacks one of the three, the export passes the
+check above and then fails with `400` and
+`File type '.bgcode' not allowed` in `details.failed_files`.
+
 Library browsing and downloads use the existing, unauthenticated
 `/api/v1/library/*` endpoints — they are unchanged and need no key.
 
@@ -260,6 +268,11 @@ Anything else is a hard error rather than a silent drop.
 
 **422 "Unsupported export type".** Only `.gcode`, `.bgcode` and `.3mf` are
 accepted. `.bgcode` is Prusa's binary G-code, the Core One's default export.
+
+**400 "File type '.bgcode' not allowed".** The server overrides the upload
+allowlist (`ALLOWED_UPLOAD_EXTENSIONS` in the environment or `.env`, or the
+allowed file extensions under Settings) with a list from before `.bgcode` was
+added. Add `.bgcode` to that list.
 
 **403 on upload.** Uploads are switched off server-side. Enable them in the
 Printernizer configuration.

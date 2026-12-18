@@ -25,7 +25,7 @@ async function loadApiKeys() {
         // over the static document at load and is never re-applied to markup
         // inserted later, so data-i18n here would leave English for German users.
         container.innerHTML = `
-            <table class="data-table">
+            <table class="materials-table">
                 <thead>
                     <tr>
                         <th>${escapeHtml(t('settings.apiKeyNameLabel'))}</th>
@@ -79,11 +79,20 @@ async function createApiKey() {
     }
 }
 
+/** Remove the one-time plaintext key from the page. */
+function hideApiKeyReveal() {
+    const box = document.getElementById('apiKeyReveal');
+    const value = document.getElementById('apiKeyRevealValue');
+    if (box) box.style.display = 'none';
+    if (value) value.textContent = '';
+}
+
 async function revokeApiKey(keyId) {
     if (!confirm(t('settings.apiKeyRevokeConfirm'))) return;
 
     try {
         await api.delete(`/settings/api-keys/${encodeURIComponent(keyId)}`);
+        hideApiKeyReveal();
         showToast('success', t('common.success'), t('settings.apiKeyRevoked'));
         await loadApiKeys();
     } catch (error) {

@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import structlog
 
 from src.database.repositories.api_key_repository import ApiKeyRepository
+from src.utils.errors import DatabaseError
 
 logger = structlog.get_logger()
 
@@ -40,17 +41,21 @@ class ApiKeyService:
 
         Returns:
             (plaintext_key, record) — the plaintext is not recoverable later.
+
+        Raises:
+            DatabaseError: the key was not stored. No plaintext is handed out
+                for a key that cannot authenticate.
         """
         plaintext = KEY_PREFIX + secrets.token_urlsafe(_KEY_BYTES)
         key_id = str(uuid.uuid4())
 
-        await self.repository.create(key_id, name, hash_key(plaintext))
+        if not await self.repository.create(key_id, name, hash_key(plaintext)):
+            raise DatabaseError("insert", "API key could not be stored")
 
         record = await self.repository.get_by_hash(hash_key(plaintext))
         if record is None:
             # The row was just written; a miss means the write silently failed.
-            record = {"id": key_id, "name": name,
-                      "created_at": None, "last_used_at": None}
+            raise DatabaseError("insert", "API key was not found after writing it")
         return plaintext, _without_hash(record)
 
     async def verify(self, key: Optional[str]) -> Optional[Dict[str, Any]]:
@@ -62,7 +67,12 @@ class ApiKeyService:
         if record is None:
             return None
 
-        await self.repository.touch(record["id"])
+        try:
+            await self.repository.touch(record["id"])
+        except Exception as e:
+            # last_used_at is bookkeeping: a failed write must not reject a valid key.
+            logger.warning("Could not record API key use",
+                           key_id=record["id"], error=str(e))
         return _without_hash(record)
 
     async def list_keys(self) -> List[Dict[str, Any]]:

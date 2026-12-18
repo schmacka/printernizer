@@ -7,6 +7,7 @@ live in `src.services.api_key_service` — this class is pure storage.
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+import aiosqlite
 import structlog
 
 from .base_repository import BaseRepository
@@ -18,14 +19,19 @@ class ApiKeyRepository(BaseRepository):
     """Storage for API keys used by Printernizer Connect."""
 
     async def create(self, key_id: str, name: str, key_hash: str) -> bool:
-        """Insert a new API key record. Returns True on success."""
-        await self._execute_write(
-            """
-            INSERT INTO api_keys (id, name, key_hash, created_at, last_used_at)
-            VALUES (?, ?, ?, ?, NULL)
-            """,
-            (key_id, name, key_hash, datetime.now(timezone.utc).isoformat()),
-        )
+        """Insert a new API key record. Returns False if the id or hash already exists."""
+        try:
+            await self._execute_write(
+                """
+                INSERT INTO api_keys (id, name, key_hash, created_at, last_used_at)
+                VALUES (?, ?, ?, ?, NULL)
+                """,
+                (key_id, name, key_hash, datetime.now(timezone.utc).isoformat()),
+            )
+        except aiosqlite.IntegrityError as e:
+            await self.connection.rollback()
+            logger.error("API key not created", key_id=key_id, error=str(e))
+            return False
         logger.info("API key created", key_id=key_id, name=name)
         return True
 

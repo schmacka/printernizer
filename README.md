@@ -31,7 +31,7 @@ Printernizer is a **production-ready** 3D printer management system that transfo
 - **🌐 Multi-Deployment** - Docker, Home Assistant, Raspberry Pi, or standalone Python
 - **📱 Mobile Ready** - Fully responsive interface works on any device
 
-### Status: Production Ready (v2.14.3)
+### Status: Production Ready
 
 ✅ **Stable** • ✅ **Tested** • ✅ **Documented** • ✅ **Multi-Platform**
 
@@ -147,6 +147,7 @@ Full functionality on mobile devices with optimized responsive layout.
 
 - **REST API** - Complete FastAPI-based REST API with OpenAPI/Swagger docs
 - **WebSocket API** - Real-time event streaming for custom integrations
+- **Connect API** - `/api/v1/connect/*` lets the Printernizer Connect slicer companion push exports into the library, using API keys created under Settings → Integrations
 - **Database Migrations** - Automatic schema migrations with SQLite
 - **Extensible Architecture** - Service-based design for easy customization
 - **Comprehensive Testing** - 1200+ tests including unit, integration, and E2E tests
@@ -534,6 +535,11 @@ POST /api/v1/timelapses/process            # Trigger processing
 GET  /api/v1/analytics/summary             # Analytics summary
 GET  /api/v1/analytics/export              # Export data (CSV/JSON)
 
+# Printernizer Connect (the only endpoints that require an API key)
+GET  /api/v1/connect/info                  # Server version, capabilities, printers
+POST /api/v1/connect/exports               # Upload a slicer export to the library
+GET  /api/v1/settings/api-keys             # Manage the keys (also POST, DELETE /{id}; no key needed)
+
 # Real-Time Updates
 WebSocket: ws://localhost:8000/ws          # WebSocket connection
 ```
@@ -604,7 +610,7 @@ For more troubleshooting tips, see [**Troubleshooting Guide**](https://schmacka.
 
 ## 🗺️ Roadmap
 
-### Current Version: 2.14.3 (Production Ready) ✅
+### Current Release (Production Ready) ✅
 
 **Completed Features:**
 - ✅ Complete backend with FastAPI + async SQLite

@@ -113,6 +113,11 @@ class SettingsManager {
                 this.renderThemePicker();
             }
 
+            // The plaintext key is shown once: any tab switch, in or out, closes it.
+            if (typeof hideApiKeyReveal === 'function') {
+                hideApiKeyReveal();
+            }
+
             if (tabName === 'integrations' && typeof loadApiKeys === 'function') {
                 loadApiKeys();
             }
