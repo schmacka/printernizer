@@ -17,6 +17,7 @@ http://localhost:8000/api/v1
 - **[Files API](files.md)** - File browsing, downloads, and management
 - **[Analytics API](analytics.md)** - Business metrics and reporting
 - **[WebSocket API](websocket.md)** - Real-time updates and events
+- **[Connect API](connect.md)** - Authenticated endpoints for Printernizer Connect
 
 ### System APIs
 
@@ -28,7 +29,7 @@ http://localhost:8000/api/v1
 
 ### Authentication
 
-Currently, Printernizer does not require authentication. Future releases will include role-based access control.
+Printernizer does not require authentication, except `/api/v1/connect/*`, which requires an API key (see [Connect API](connect.md)). The key identifies a Connect client; it does not protect the rest of the API or the web UI.
 
 ### Request Format
 
